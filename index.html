@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jam Digital & Analog Modern</title>
+    <style>
+        /* --- CSS: Gaya Tampilan --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #1a1a2e; /* Warna gelap mewah */
+            color: white;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 50px;
+        }
+
+        /* Desain Jam Analog */
+        .analog-clock {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: #16213e;
+            border: 10px solid #0f3460;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(0,0,0,0.5);
+        }
+
+        /* Titik Tengah */
+        .analog-clock::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #e94560;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        /* Jarum Jam */
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom;
+            border-radius: 10px;
+            transform: translateX(-50%);
+        }
+
+        .hour-hand { width: 8px; height: 70px; background: white; z-index: 3; }
+        .min-hand { width: 5px; height: 100px; background: #95afc0; z-index: 2; }
+        .sec-hand { width: 2px; height: 120px; background: #e94560; z-index: 1; }
+
+        /* Angka Jam */
+        .number {
+            position: absolute;
+            inset: 20px;
+            text-align: center;
+            transform: rotate(calc(30deg * var(--i)));
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #95afc0;
+        }
+        .number b {
+            display: inline-block;
+            transform: rotate(calc(-30deg * var(--i)));
+        }
+
+        /* Desain Jam Digital */
+        .digital-clock {
+            background: #16213e;
+            padding: 15px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            border-bottom: 5px solid #e94560;
+        }
+
+        #digital-time {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #e94560;
+            text-shadow: 0 0 10px rgba(233, 69, 96, 0.5);
+        }
+
+        #digital-date {
+            text-align: center;
+            margin-top: 5px;
+            color: #95afc0;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="analog-clock">
+            <div class="hand hour-hand" id="h-hand"></div>
+            <div class="hand min-hand" id="m-hand"></div>
+            <div class="hand sec-hand" id="s-hand"></div>
+
+            <div class="number" style="--i:1;"><b>1</b></div>
+            <div class="number" style="--i:2;"><b>2</b></div>
+            <div class="number" style="--i:3;"><b>3</b></div>
+            <div class="number" style="--i:4;"><b>4</b></div>
+            <div class="number" style="--i:5;"><b>5</b></div>
+            <div class="number" style="--i:6;"><b>6</b></div>
+            <div class="number" style="--i:7;"><b>7</b></div>
+            <div class="number" style="--i:8;"><b>8</b></div>
+            <div class="number" style="--i:9;"><b>9</b></div>
+            <div class="number" style="--i:10;"><b>10</b></div>
+            <div class="number" style="--i:11;"><b>11</b></div>
+            <div class="number" style="--i:12;"><b>12</b></div>
+        </div>
+
+        <div class="digital-clock">
+            <div id="digital-time">00:00:00</div>
+            <div id="digital-date">MEMUAT TANGGAL...</div>
+        </div>
+    </div>
+
+    <script>
+        /* --- JavaScript: Logika Pergerakan Jam --- */
+        function runClock() {
+            const now = new Date();
+
+            const seconds = now.getSeconds();
+            const minutes = now.getMinutes();
+            const hours = now.getHours();
+
+            // 1. Hitung Rotasi Jam Analog (Dalam Derajat)
+            const secRotation = (seconds / 60) * 360;
+            const minRotation = ((minutes / 60) * 360) + ((seconds / 60) * 6);
+            const hourRotation = ((hours / 12) * 360) + ((minutes / 60) * 30);
+
+            document.getElementById('s-hand').style.transform = `translateX(-50%) rotate(${secRotation}deg)`;
+            document.getElementById('m-hand').style.transform = `translateX(-50%) rotate(${minRotation}deg)`;
+            document.getElementById('h-hand').style.transform = `translateX(-50%) rotate(${hourRotation}deg)`;
+
+            // 2. Format Jam Digital
+            const h = hours < 10 ? "0" + hours : hours;
+            const m = minutes < 10 ? "0" + minutes : minutes;
+            const s = seconds < 10 ? "0" + seconds : seconds;
+            document.getElementById('digital-time').innerHTML = `${h}:${m}:${s}`;
+
+            // 3. Update Tanggal
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('digital-date').innerHTML = now.toLocaleDateString('id-ID', options).toUpperCase();
+        }
+
+        // Jalankan setiap detik
+        setInterval(runClock, 1000);
+        runClock(); // Panggil fungsi sekali saat refresh
+    </script>
+</body>
+</html>
